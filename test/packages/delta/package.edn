@@ -1,0 +1,3 @@
+{:name    :test-delta
+ :depends []
+ :files   [[:put [:src "files/delta.txt"] [:stage ".config/test/delta.txt"]]]}

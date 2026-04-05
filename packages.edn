@@ -1,0 +1,9 @@
+{:powr        "."
+ :test-alpha  "test/packages/alpha"
+ :test-beta   "test/packages/beta"
+ :test-gamma  "test/packages/gamma"
+ :test-delta  "test/packages/delta"
+ :test-epsilon "test/packages/epsilon"
+ :circular-a  "test/packages/circular-a"
+ :circular-b  "test/packages/circular-b"
+ :prereq-fail "test/packages/prereq-fail"}

@@ -1,0 +1,3 @@
+{:name    :prereq-fail
+ :depends []
+ :files   [[:put [:src "test.txt"] [:stage ".config/test/prereq-fail.txt"]]]}

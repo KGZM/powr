@@ -1,0 +1,3 @@
+{:name    :circular-a
+ :depends [:circular-b]
+ :files   [[:put [:src "files/circular-a.txt"] [:stage ".config/test/circular-a.txt"]]]}

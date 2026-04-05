@@ -1,0 +1,4 @@
+{:name    :test-alpha
+ :depends []
+ :files   [[:put [:src "files/hello.txt"] [:stage ".config/test/hello.txt"]]
+           [:put [:src "files/world.txt"] [:stage ".config/test/world.txt"]]]}

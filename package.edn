@@ -1,0 +1,4 @@
+{:name    :powr
+ :depends []
+ :files   [[:tree [:src "src/powr"] [:stage ".local/lib/powr/src/powr"]]
+           [:tree [:src "src/pkg"]  [:stage ".local/lib/powr/src/pkg"]]]}

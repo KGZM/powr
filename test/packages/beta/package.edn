@@ -1,0 +1,3 @@
+{:name    :test-beta
+ :depends [:test-alpha]
+ :files   [[:put [:src "files/beta.txt"] [:stage ".config/test/beta.txt"]]]}
