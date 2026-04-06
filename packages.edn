@@ -4,6 +4,7 @@
  :test-gamma  "test/packages/gamma"
  :test-delta  "test/packages/delta"
  :test-epsilon "test/packages/epsilon"
+ :test-zeta    "test/packages/zeta"
  :circular-a  "test/packages/circular-a"
  :circular-b  "test/packages/circular-b"
  :prereq-fail "test/packages/prereq-fail"}

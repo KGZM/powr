@@ -184,6 +184,21 @@ expect_ok   "entry added with rel path"         grep -q ":otherpkg" "$INIT_DIR/p
 
 rm -rf "$INIT_DIR"
 
+# ── put semantics ────────────────────────────────────────────────────────────
+
+echo "==> put semantics"
+expect_ok "zeta up"                   powr up repo/test-zeta
+expect_ok "mode preserved (755)"      bash -c 'test "$(stat -c %a "$HOME/.config/test/zeta-script.sh")" = "755"'
+expect_ok "mode preserved (644)"      bash -c 'test "$(stat -c %a "$HOME/.config/test/zeta-config.txt")" = "644"'
+expect_ok "explicit mode (600)"       bash -c 'test "$(stat -c %a "$HOME/.config/test/zeta-explicit.txt")" = "600"'
+
+ZETA_MTIME=$(stat -c %Y "$HOME/.config/test/zeta-config.txt")
+sleep 1
+expect_ok "idempotent (no rewrite)"   powr up repo/test-zeta
+expect_ok "mtime unchanged"           bash -c 'test "$(stat -c %Y "$HOME/.config/test/zeta-config.txt")" = "'"$ZETA_MTIME"'"'
+
+powr down repo/test-zeta >/dev/null 2>&1 || true
+
 # ── package.edn support ──────────────────────────────────────────────────────
 
 echo "==> package.edn support"

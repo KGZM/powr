@@ -1,0 +1,5 @@
+{:name    :test-zeta
+ :depends []
+ :files   [[:put [:src "files/script.sh"]  [:stage ".config/test/zeta-script.sh"]]
+           [:put [:src "files/config.txt"] [:stage ".config/test/zeta-config.txt"]]
+           [:put [:src "files/config.txt"] [:stage ".config/test/zeta-explicit.txt"] {:mode "600"}]]}

@@ -3,6 +3,14 @@
             [babashka.process :as proc]
             [clojure.string   :as str]))
 
+(defn- octal->posix
+  "Convert a 3-digit octal mode string (e.g. \"755\") to a PosixFilePermission set."
+  [s]
+  (let [tbl {\0 "---" \1 "--x" \2 "-w-" \3 "-wx"
+             \4 "r--" \5 "r-x" \6 "rw-" \7 "rwx"}
+        sym  (apply str (map tbl (take-last 3 s)))]
+    (bfs/str->posix sym)))
+
 ;; ── Environment ───────────────────────────────────────────────────────────────
 
 (def home-dir    (bfs/path (or (System/getenv "HOME") (str (bfs/home)))))
@@ -46,20 +54,28 @@
        (java.util.Arrays/equals (file-bytes src) (file-bytes dst))))
 
 (defn put
-  "Install src to dst using GNU install -D -C. Creates parent dirs,
-   skips if content is identical. mode is a 3-digit octal string;
-   if omitted, the source file's mode is preserved.
-   Only prints when the file is actually new or changed."
+  "Copy src to dst. Creates parent dirs, skips if content is identical.
+   mode is a 3-digit octal string; if omitted, the source file's mode is preserved.
+   Writes atomically via a temp file. Returns true if written, nil if skipped."
   ([src dst] (put src dst {}))
   ([src dst {:keys [mode]}]
-   (let [src  (bfs/path src)
-         dst  (bfs/path dst)
-         mode (or mode (str/trim (:out (proc/shell {:out :string}
-                                                   "stat" "--format=%a" (str src)))))]
+   (let [src (bfs/path src)
+         dst (bfs/path dst)]
      (when-not (bfs/exists? src)
        (throw (ex-info (str "put: source not found: " src) {:src src})))
      (when-not (same-content? src dst)
-       (proc/shell "install" "-D" "-C" "-m" mode (str src) (str dst))
+       (let [perms (if mode
+                     (octal->posix mode)
+                     (bfs/posix-file-permissions src))
+             tmp   (bfs/path (bfs/parent dst) (str ".tmp." (bfs/file-name dst)))]
+         (bfs/create-dirs (bfs/parent dst))
+         (try
+           (bfs/copy src tmp {:replace-existing true})
+           (bfs/set-posix-file-permissions tmp perms)
+           (bfs/move tmp dst {:replace-existing true :atomic-move true})
+           (catch Exception e
+             (bfs/delete-if-exists tmp)
+             (throw e))))
        true))))
 
 (defn put-dir
