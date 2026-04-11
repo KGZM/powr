@@ -132,16 +132,18 @@
     (deploy/uninstall pkg)))
 
 (defn- run-diff [{:keys [args]}]
-  (doseq [pkg (resolve-packages args)]
-    (when (> (count args) 1)
-      (println (str "==> Diff for " (pkg-display pkg))))
-    (deploy/diff pkg)))
+  (let [pkgs (if (empty? args) (deps/list-deployed) (resolve-packages args))]
+    (doseq [pkg pkgs]
+      (when (> (count pkgs) 1)
+        (println (str "==> " (pkg-display pkg))))
+      (deploy/diff pkg))))
 
 (defn- run-verify [{:keys [args]}]
-  (doseq [pkg (resolve-packages args)]
-    (when (> (count args) 1)
-      (println (str "==> Verifying " (pkg-display pkg))))
-    (deploy/verify pkg)))
+  (let [pkgs (if (empty? args) (deps/list-deployed) (resolve-packages args))]
+    (doseq [pkg pkgs]
+      (when (> (count pkgs) 1)
+        (println (str "==> " (pkg-display pkg))))
+      (deploy/verify pkg))))
 
 (defn- run-list [_]
   (doseq [p (deps/list-deployed)]
